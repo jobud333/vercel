@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bbeeps Centrale - Récepteur de Touches Carpe</title>
+  
+  <!-- PWA & Mobile Meta Tags -->
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styling -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-mode">
+  
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon-container">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+          </svg>
+          <div class="logo-pulse"></div>
+        </div>
+        <div class="logo-text">
+          <h1>Bbeeps</h1>
+          <span class="sub-logo">CENTRALE DE PÊCHE</span>
+        </div>
+      </div>
+      
+      <!-- Quick Status Badges -->
+      <div class="header-status">
+        <div id="status-bluetooth" class="status-badge status-idle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 0 0-3.7-3.7 48.678 48.678 0 0 0-7.324 0 4.006 4.006 0 0 0-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 0 0 3.7 3.7 48.656 48.656 0 0 0 7.324 0 4.006 4.006 0 0 0 3.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3-3 3" />
+          </svg>
+          <span class="badge-text">Bluetooth Inactif</span>
+        </div>
+        <div id="status-wakelock" class="status-badge status-warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <span class="badge-text">Écran en Veille</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Alarm Screen Flash overlay -->
+    <div id="alarm-overlay" class="alarm-overlay hidden"></div>
+    
+    <!-- Main Scrollable Dashboard -->
+    <main class="app-main">
+      
+      <!-- NAVIGATION TABS -->
+      <nav class="app-nav">
+        <button class="nav-btn active" data-tab="tab-poste">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25A2.25 2.25 0 0 1 13.5 8.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+          </svg>
+          <span>Poste</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-ble">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 0 0-3.7-3.7 48.678 48.678 0 0 0-7.324 0 4.006 4.006 0 0 0-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 0 0 3.7 3.7 48.656 48.656 0 0 0 7.324 0 4.006 4.006 0 0 0 3.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3-3 3" />
+          </svg>
+          <span>Connexions</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-historique">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+          <span>Historique</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-reglages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.936 6.936 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.645-.869L9.594 3.94ZM12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+          </svg>
+          <span>Réglages</span>
+        </button>
+        <button class="nav-btn simulator-nav-btn" data-tab="tab-simulateur">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+          </svg>
+          <span>Simulateur</span>
+        </button>
+      </nav>
+      
+      <!-- TAB CONTENTS -->
+      <div class="tab-viewport">
+        
+        <!-- 1. TAB POSTE (DASHBOARD) -->
+        <section id="tab-poste" class="tab-pane active">
+          
+          <!-- Quick stats / Info -->
+          <div class="dashboard-header">
+            <div class="active-indicators">
+              <span class="active-badge"><span class="badge-dot pulse-green"></span>Centrale Active</span>
+              <span id="connected-count-badge" class="active-badge badge-gray">0/4 Cannes Connectées</span>
+            </div>
+            <div id="btn-audio-toggle" class="header-action-btn" title="Activer/Désactiver le son">
+              <svg id="icon-sound-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 15h.75m-6-3h3m-3 3H5.25m3.75-3h.75m0 0 5.25 3.75V8.25L9.75 12Z" />
+              </svg>
+              <svg id="icon-sound-off" class="btn-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H9Z" />
+              </svg>
+              <span class="btn-text">Muet</span>
+            </div>
+          </div>
+          
+          <!-- Rod Pod visual Grid (4 Rods) -->
+          <div class="rod-grid" id="rod-container">
+            <!-- Dynamically populated, or hardcoded for layout skeleton and hydrated -->
+            <!-- Rod 1 -->
+            <div class="rod-card disconnected" id="rod-1" data-id="1">
+              <div class="rod-glow-border"></div>
+              <div class="rod-card-inner">
+                <div class="rod-header">
+                  <div class="rod-index" style="--rod-color: #38bdf8;">1</div>
+                  <div class="rod-meta">
+                    <h3 class="rod-name" id="rod-name-1">Canne Gauche</h3>
+                    <span class="rod-mac" id="rod-mac-1">Non assignée</span>
+                  </div>
+                  <div class="rod-battery-container" title="Batterie">
+                    <svg class="icon-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5v9m-13.5-9h10.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 15V9A1.5 1.5 0 0 1 7.5 7.5ZM3 15V9" />
+                    </svg>
+                    <span class="battery-level" id="rod-bat-1">--%</span>
+                  </div>
+                </div>
+                
+                <div class="rod-body">
+                  <div class="rod-status-display">
+                    <div class="status-indicator"></div>
+                    <span class="status-label" id="rod-status-text-1">DÉCONNECTÉE</span>
+                  </div>
+                  <div class="touch-animation-container">
+                    <div class="water-waves">
+                      <div class="wave wave1"></div>
+                      <div class="wave wave2"></div>
+                      <div class="wave wave3"></div>
+                    </div>
+                    <div class="bite-icon-wrap">
+                      <svg class="bite-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.467 5.99 5.99 0 0 0-1.925 3.546 5.974 5.974 0 0 1-2.133-1A3.75 3.75 0 0 0 12 18Z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="rod-footer">
+                  <div class="metric">
+                    <span class="metric-label">Temp</span>
+                    <span class="metric-val" id="rod-temp-1">--°C</span>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">Signal</span>
+                    <span class="metric-val" id="rod-rssi-1">-- dBm</span>
+                  </div>
+                  <div class="metric full-width">
+                    <span class="metric-label">Dernier bip</span>
+                    <span class="metric-val" id="rod-last-1">Aucun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Rod 2 -->
+            <div class="rod-card disconnected" id="rod-2" data-id="2">
+              <div class="rod-glow-border"></div>
+              <div class="rod-card-inner">
+                <div class="rod-header">
+                  <div class="rod-index" style="--rod-color: #22c55e;">2</div>
+                  <div class="rod-meta">
+                    <h3 class="rod-name" id="rod-name-2">Canne Centre Gauche</h3>
+                    <span class="rod-mac" id="rod-mac-2">Non assignée</span>
+                  </div>
+                  <div class="rod-battery-container" title="Batterie">
+                    <svg class="icon-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5v9m-13.5-9h10.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 15V9A1.5 1.5 0 0 1 7.5 7.5ZM3 15V9" />
+                    </svg>
+                    <span class="battery-level" id="rod-bat-2">--%</span>
+                  </div>
+                </div>
+                
+                <div class="rod-body">
+                  <div class="rod-status-display">
+                    <div class="status-indicator"></div>
+                    <span class="status-label" id="rod-status-text-2">DÉCONNECTÉE</span>
+                  </div>
+                  <div class="touch-animation-container">
+                    <div class="water-waves">
+                      <div class="wave wave1"></div>
+                      <div class="wave wave2"></div>
+                      <div class="wave wave3"></div>
+                    </div>
+                    <div class="bite-icon-wrap">
+                      <svg class="bite-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.467 5.99 5.99 0 0 0-1.925 3.546 5.974 5.974 0 0 1-2.133-1A3.75 3.75 0 0 0 12 18Z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="rod-footer">
+                  <div class="metric">
+                    <span class="metric-label">Temp</span>
+                    <span class="metric-val" id="rod-temp-2">--°C</span>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">Signal</span>
+                    <span class="metric-val" id="rod-rssi-2">-- dBm</span>
+                  </div>
+                  <div class="metric full-width">
+                    <span class="metric-label">Dernier bip</span>
+                    <span class="metric-val" id="rod-last-2">Aucun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Rod 3 -->
+            <div class="rod-card disconnected" id="rod-3" data-id="3">
+              <div class="rod-glow-border"></div>
+              <div class="rod-card-inner">
+                <div class="rod-header">
+                  <div class="rod-index" style="--rod-color: #f59e0b;">3</div>
+                  <div class="rod-meta">
+                    <h3 class="rod-name" id="rod-name-3">Canne Centre Droite</h3>
+                    <span class="rod-mac" id="rod-mac-3">Non assignée</span>
+                  </div>
+                  <div class="rod-battery-container" title="Batterie">
+                    <svg class="icon-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5v9m-13.5-9h10.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 15V9A1.5 1.5 0 0 1 7.5 7.5ZM3 15V9" />
+                    </svg>
+                    <span class="battery-level" id="rod-bat-3">--%</span>
+                  </div>
+                </div>
+                
+                <div class="rod-body">
+                  <div class="rod-status-display">
+                    <div class="status-indicator"></div>
+                    <span class="status-label" id="rod-status-text-3">DÉCONNECTÉE</span>
+                  </div>
+                  <div class="touch-animation-container">
+                    <div class="water-waves">
+                      <div class="wave wave1"></div>
+                      <div class="wave wave2"></div>
+                      <div class="wave wave3"></div>
+                    </div>
+                    <div class="bite-icon-wrap">
+                      <svg class="bite-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.467 5.99 5.99 0 0 0-1.925 3.546 5.974 5.974 0 0 1-2.133-1A3.75 3.75 0 0 0 12 18Z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="rod-footer">
+                  <div class="metric">
+                    <span class="metric-label">Temp</span>
+                    <span class="metric-val" id="rod-temp-3">--°C</span>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">Signal</span>
+                    <span class="metric-val" id="rod-rssi-3">-- dBm</span>
+                  </div>
+                  <div class="metric full-width">
+                    <span class="metric-label">Dernier bip</span>
+                    <span class="metric-val" id="rod-last-3">Aucun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Rod 4 -->
+            <div class="rod-card disconnected" id="rod-4" data-id="4">
+              <div class="rod-glow-border"></div>
+              <div class="rod-card-inner">
+                <div class="rod-header">
+                  <div class="rod-index" style="--rod-color: #ec4899;">4</div>
+                  <div class="rod-meta">
+                    <h3 class="rod-name" id="rod-name-4">Canne Droite</h3>
+                    <span class="rod-mac" id="rod-mac-4">Non assignée</span>
+                  </div>
+                  <div class="rod-battery-container" title="Batterie">
+                    <svg class="icon-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5v9m-13.5-9h10.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H7.5A1.5 1.5 0 0 1 6 15V9A1.5 1.5 0 0 1 7.5 7.5ZM3 15V9" />
+                    </svg>
+                    <span class="battery-level" id="rod-bat-4">--%</span>
+                  </div>
+                </div>
+                
+                <div class="rod-body">
+                  <div class="rod-status-display">
+                    <div class="status-indicator"></div>
+                    <span class="status-label" id="rod-status-text-4">DÉCONNECTÉE</span>
+                  </div>
+                  <div class="touch-animation-container">
+                    <div class="water-waves">
+                      <div class="wave wave1"></div>
+                      <div class="wave wave2"></div>
+                      <div class="wave wave3"></div>
+                    </div>
+                    <div class="bite-icon-wrap">
+                      <svg class="bite-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.467 5.99 5.99 0 0 0-1.925 3.546 5.974 5.974 0 0 1-2.133-1A3.75 3.75 0 0 0 12 18Z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="rod-footer">
+                  <div class="metric">
+                    <span class="metric-label">Temp</span>
+                    <span class="metric-val" id="rod-temp-4">--°C</span>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">Signal</span>
+                    <span class="metric-val" id="rod-rssi-4">-- dBm</span>
+                  </div>
+                  <div class="metric full-width">
+                    <span class="metric-label">Dernier bip</span>
+                    <span class="metric-val" id="rod-last-4">Aucun</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- 2. TAB BLUETOOTH (CONNEXIONS) -->
+        <section id="tab-ble" class="tab-pane">
+          <div class="pane-content">
+            <h2 class="pane-title">Gestion des Émetteurs Bluetooth (Bbeeps)</h2>
+            <p class="pane-subtitle">Scannez et associez vos adaptateurs de détecteurs Bbeeps aux canaux de vos cannes.</p>
+            
+            <div class="ble-dashboard">
+              <div class="settings-card ble-scanner-section">
+                <h3>Recherche d'émetteurs</h3>
+                <div class="ble-controls">
+                  <button id="btn-ble-scan" class="primary-btn pulse-glow">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.637z" />
+                    </svg>
+                    <span>Lancer un Scan Bluetooth</span>
+                  </button>
+                  <button id="btn-ble-reset" class="secondary-btn">
+                    <span>Tout réinitialiser</span>
+                  </button>
+                </div>
+                <div class="scan-status" id="scan-status-text">
+                  En attente du lancement du scan...
+                </div>
+                
+                <div class="discovered-list-container">
+                  <h4>Périphériques détectés</h4>
+                  <div class="discovered-list" id="discovered-list">
+                    <div class="list-empty-state">
+                      Aucun émetteur détecté. Cliquez sur "Lancer un Scan".
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="settings-card ble-mapping-section">
+                <h3>Affectation des Cannes</h3>
+                <p class="info-paragraph">Vous pouvez attribuer manuellement des adresses MAC ou des identifiants d'émetteurs à vos 4 cannes.</p>
+                
+                <div class="mapping-list">
+                  <!-- Mapping Row Canne 1 -->
+                  <div class="mapping-row" data-rod="1">
+                    <div class="mapping-label">
+                      <span class="rod-color-dot" style="background-color: #38bdf8;"></span>
+                      <strong>Canne 1</strong>
+                    </div>
+                    <div class="mapping-input-group">
+                      <input type="text" id="map-mac-1" placeholder="Ex: Bbeeps_Ch1" class="text-input">
+                      <button class="save-map-btn" data-rod="1">Lié</button>
+                    </div>
+                  </div>
+                  <!-- Mapping Row Canne 2 -->
+                  <div class="mapping-row" data-rod="2">
+                    <div class="mapping-label">
+                      <span class="rod-color-dot" style="background-color: #22c55e;"></span>
+                      <strong>Canne 2</strong>
+                    </div>
+                    <div class="mapping-input-group">
+                      <input type="text" id="map-mac-2" placeholder="Ex: Bbeeps_Ch2" class="text-input">
+                      <button class="save-map-btn" data-rod="2">Lié</button>
+                    </div>
+                  </div>
+                  <!-- Mapping Row Canne 3 -->
+                  <div class="mapping-row" data-rod="3">
+                    <div class="mapping-label">
+                      <span class="rod-color-dot" style="background-color: #f59e0b;"></span>
+                      <strong>Canne 3</strong>
+                    </div>
+                    <div class="mapping-input-group">
+                      <input type="text" id="map-mac-3" placeholder="Ex: Bbeeps_Ch3" class="text-input">
+                      <button class="save-map-btn" data-rod="3">Lié</button>
+                    </div>
+                  </div>
+                  <!-- Mapping Row Canne 4 -->
+                  <div class="mapping-row" data-rod="4">
+                    <div class="mapping-label">
+                      <span class="rod-color-dot" style="background-color: #ec4899;"></span>
+                      <strong>Canne 4</strong>
+                    </div>
+                    <div class="mapping-input-group">
+                      <input type="text" id="map-mac-4" placeholder="Ex: Bbeeps_Ch4" class="text-input">
+                      <button class="save-map-btn" data-rod="4">Lié</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- 3. TAB HISTORIQUE (LOGS) -->
+        <section id="tab-historique" class="tab-pane">
+          <div class="pane-content">
+            <div class="history-title-row">
+              <div>
+                <h2 class="pane-title">Historique des Touches</h2>
+                <p class="pane-subtitle">Journal complet de toutes les touches enregistrées durant vos sessions de pêche.</p>
+              </div>
+              <button id="btn-clear-history" class="danger-btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+                <span>Vider le journal</span>
+              </button>
+            </div>
+            
+            <!-- Statistics Grid -->
+            <div class="history-stats">
+              <div class="stat-box">
+                <span class="stat-label">Total Touches</span>
+                <span class="stat-number" id="stat-total-touches">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Départs (Runs)</span>
+                <span class="stat-number" id="stat-total-runs">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Touches Retour</span>
+                <span class="stat-number" id="stat-total-returns">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Canne Favorite</span>
+                <span class="stat-number" id="stat-favorite-rod">--</span>
+              </div>
+            </div>
+            
+            <div class="history-card">
+              <div class="history-table-container">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Horodatage</th>
+                      <th>Canne</th>
+                      <th>Événement</th>
+                      <th>Détails</th>
+                      <th>Température</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-rows">
+                    <!-- Loaded dynamically -->
+                    <tr class="history-empty-row">
+                      <td colspan="5">Aucune touche enregistrée pour le moment. Activez le simulateur ou connectez des détecteurs !</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- 4. TAB PARAMETRES (SETTINGS) -->
+        <section id="tab-reglages" class="tab-pane">
+          <div class="pane-content">
+            <h2 class="pane-title">Paramètres de la Centrale</h2>
+            <p class="pane-subtitle">Personnalisez le comportement des alarmes sonores, lumineuses et physiques.</p>
+            
+            <div class="settings-grid">
+              
+              <!-- 4.1 Audio settings -->
+              <div class="settings-card">
+                <h3>Alertes Sonores</h3>
+                
+                <div class="control-group">
+                  <label class="control-label" for="setting-volume">Volume de la Centrale</label>
+                  <div class="range-wrap">
+                    <input type="range" id="setting-volume" min="0" max="100" value="80" class="range-input">
+                    <span id="volume-val" class="range-val">80%</span>
+                  </div>
+                </div>
+                
+                <div class="control-group">
+                  <label class="control-label" for="setting-siren">Tonalité / Type d'alarme</label>
+                  <select id="setting-siren" class="select-input">
+                    <option value="classic">Bip Standard (Mono-ton)</option>
+                    <option value="polyphonic">Sirène Pêche Premium (Rapide)</option>
+                    <option value="deep">Bip Grave (Son Lourd)</option>
+                    <option value="chirp">Chirp Aigu (Double Bip)</option>
+                    <option value="siren">Sirène Urgence (Flashing)</option>
+                  </select>
+                </div>
+                
+                <div class="control-group check-group">
+                  <div class="check-label-wrap">
+                    <span class="control-label">Bips de Touche Retour</span>
+                    <span class="control-desc">Changer la tonalité pour les touches de retour (slack line)</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-differentiate-return" checked>
+                    <span class="slider rounded"></span>
+                  </label>
+                </div>
+                
+                <button id="btn-sound-test" class="secondary-btn">
+                  <span>Tester le Son</span>
+                </button>
+              </div>
+              
+              <!-- 4.2 Physical & Visual alerts -->
+              <div class="settings-card">
+                <h3>Alertes Physiques & Visuelles</h3>
+                
+                <div class="control-group check-group">
+                  <div class="check-label-wrap">
+                    <span class="control-label">Activer le Vibreur</span>
+                    <span class="control-desc">Fait vibrer le téléphone lors d'un départ</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-vibrate" checked>
+                    <span class="slider rounded"></span>
+                  </label>
+                </div>
+                
+                <div class="control-group">
+                  <label class="control-label" for="setting-vibrate-pattern">Mode de vibration</label>
+                  <select id="setting-vibrate-pattern" class="select-input">
+                    <option value="continuous">Continu (Long)</option>
+                    <option value="pulse">Impulsions Rapides</option>
+                    <option value="double">Double pulsation</option>
+                  </select>
+                </div>
+                
+                <div class="control-group check-group">
+                  <div class="check-label-wrap">
+                    <span class="control-label">Flash Lampe / Écran</span>
+                    <span class="control-desc">Flashe l'écran en blanc pour éclairer votre abri (biwy)</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-flash" checked>
+                    <span class="slider rounded"></span>
+                  </label>
+                </div>
+                
+                <div class="control-group">
+                  <label class="control-label" for="setting-flash-duration">Durée du flash d'écran</label>
+                  <div class="range-wrap">
+                    <input type="range" id="setting-flash-duration" min="1" max="15" value="5" class="range-input">
+                    <span id="flash-duration-val" class="range-val">5 sec</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 4.3 General systems settings -->
+              <div class="settings-card">
+                <h3>Système & Autonomie</h3>
+                
+                <div class="control-group check-group">
+                  <div class="check-label-wrap">
+                    <span class="control-label">Maintien de l'écran allumé</span>
+                    <span class="control-desc">Empêche le smartphone de se mettre en veille (recommandé de nuit sur secteur)</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="setting-wakelock">
+                    <span class="slider rounded"></span>
+                  </label>
+                </div>
+                
+                <div class="control-group">
+                  <label class="control-label">Nommage personnalisé des cannes</label>
+                  <div class="rod-names-inputs">
+                    <input type="text" id="setting-name-1" value="Canne Gauche" class="text-input rod-name-field" data-rod="1">
+                    <input type="text" id="setting-name-2" value="Canne Centre G." class="text-input rod-name-field" data-rod="2">
+                    <input type="text" id="setting-name-3" value="Canne Centre D." class="text-input rod-name-field" data-rod="3">
+                    <input type="text" id="setting-name-4" value="Canne Droite" class="text-input rod-name-field" data-rod="4">
+                  </div>
+                </div>
+                
+                <div class="control-group pwa-install-group hidden" id="pwa-install-container">
+                  <label class="control-label">Installer sur l'écran d'accueil</label>
+                  <p class="control-desc">Ajoutez Bbeeps comme application sur votre téléphone Android pour un accès rapide.</p>
+                  <button id="btn-pwa-install" class="primary-btn btn-sm">
+                    <span>Installer Bbeeps</span>
+                  </button>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </section>
+        
+        <!-- 5. TAB SIMULATEUR -->
+        <section id="tab-simulateur" class="tab-pane">
+          <div class="pane-content">
+            <h2 class="pane-title">Mode Simulateur de Touches</h2>
+            <p class="pane-subtitle">Testez en temps réel les réactions de l'application, les alarmes sonores et visuelles sans détecteurs réels.</p>
+            
+            <div class="simulator-deck">
+              
+              <div class="settings-card sim-card">
+                <h3>Panneau de Contrôle Canne 1</h3>
+                <div class="sim-actions-grid">
+                  <button class="sim-btn run-btn" data-rod="1" data-type="run">DÉPART (Run) 🏃‍♂️</button>
+                  <button class="sim-btn return-btn" data-rod="1" data-type="return">TOUCHE RETOUR 🔙</button>
+                  <button class="sim-btn beep-btn" data-rod="1" data-type="single">Bip unique 🎵</button>
+                  <div class="sim-slider-row">
+                    <label>Temp:</label>
+                    <input type="range" class="sim-temp-slider" data-rod="1" min="0" max="35" value="18">
+                    <span class="sim-temp-display" id="sim-temp-val-1">18°C</span>
+                  </div>
+                  <div class="sim-slider-row">
+                    <label>Batt:</label>
+                    <input type="range" class="sim-bat-slider" data-rod="1" min="0" max="100" value="95">
+                    <span class="sim-bat-display" id="sim-bat-val-1">95%</span>
+                  </div>
+                  <button class="sim-btn offline-btn" data-rod="1" data-type="toggle-conn">Se déconnecter/connecter</button>
+                </div>
+              </div>
+              
+              <div class="settings-card sim-card">
+                <h3>Panneau de Contrôle Canne 2</h3>
+                <div class="sim-actions-grid">
+                  <button class="sim-btn run-btn" data-rod="2" data-type="run">DÉPART (Run) 🏃‍♂️</button>
+                  <button class="sim-btn return-btn" data-rod="2" data-type="return">TOUCHE RETOUR 🔙</button>
+                  <button class="sim-btn beep-btn" data-rod="2" data-type="single">Bip unique 🎵</button>
+                  <div class="sim-slider-row">
+                    <label>Temp:</label>
+                    <input type="range" class="sim-temp-slider" data-rod="2" min="0" max="35" value="16">
+                    <span class="sim-temp-display" id="sim-temp-val-2">16°C</span>
+                  </div>
+                  <div class="sim-slider-row">
+                    <label>Batt:</label>
+                    <input type="range" class="sim-bat-slider" data-rod="2" min="0" max="100" value="88">
+                    <span class="sim-bat-display" id="sim-bat-val-2">88%</span>
+                  </div>
+                  <button class="sim-btn offline-btn" data-rod="2" data-type="toggle-conn">Se déconnecter/connecter</button>
+                </div>
+              </div>
+              
+              <div class="settings-card sim-card">
+                <h3>Panneau de Contrôle Canne 3</h3>
+                <div class="sim-actions-grid">
+                  <button class="sim-btn run-btn" data-rod="3" data-type="run">DÉPART (Run) 🏃‍♂️</button>
+                  <button class="sim-btn return-btn" data-rod="3" data-type="return">TOUCHE RETOUR 🔙</button>
+                  <button class="sim-btn beep-btn" data-rod="3" data-type="single">Bip unique 🎵</button>
+                  <div class="sim-slider-row">
+                    <label>Temp:</label>
+                    <input type="range" class="sim-temp-slider" data-rod="3" min="0" max="35" value="17">
+                    <span class="sim-temp-display" id="sim-temp-val-3">17°C</span>
+                  </div>
+                  <div class="sim-slider-row">
+                    <label>Batt:</label>
+                    <input type="range" class="sim-bat-slider" data-rod="3" min="0" max="100" value="76">
+                    <span class="sim-bat-display" id="sim-bat-val-3">76%</span>
+                  </div>
+                  <button class="sim-btn offline-btn" data-rod="3" data-type="toggle-conn">Se déconnecter/connecter</button>
+                </div>
+              </div>
+              
+              <div class="settings-card sim-card">
+                <h3>Panneau de Contrôle Canne 4</h3>
+                <div class="sim-actions-grid">
+                  <button class="sim-btn run-btn" data-rod="4" data-type="run">DÉPART (Run) 🏃‍♂️</button>
+                  <button class="sim-btn return-btn" data-rod="4" data-type="return">TOUCHE RETOUR 🔙</button>
+                  <button class="sim-btn beep-btn" data-rod="4" data-type="single">Bip unique 🎵</button>
+                  <div class="sim-slider-row">
+                    <label>Temp:</label>
+                    <input type="range" class="sim-temp-slider" data-rod="4" min="0" max="35" value="19">
+                    <span class="sim-temp-display" id="sim-temp-val-4">19°C</span>
+                  </div>
+                  <div class="sim-slider-row">
+                    <label>Batt:</label>
+                    <input type="range" class="sim-bat-slider" data-rod="4" min="0" max="100" value="99">
+                    <span class="sim-bat-display" id="sim-bat-val-4">99%</span>
+                  </div>
+                  <button class="sim-btn offline-btn" data-rod="4" data-type="toggle-conn">Se déconnecter/connecter</button>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </section>
+        
+      </div>
+    </main>
+    
+    <!-- Footer status -->
+    <footer class="app-footer">
+      <span class="footer-left">v1.2.0 • PWA Carpe Récepteur</span>
+      <span class="footer-center">Bbeeps Centrale</span>
+      <span class="footer-right" id="footer-time">09:30</span>
+    </footer>
+    
+  </div>
+  
+  <!-- JavaScript imports -->
+  <script src="js/audio.js"></script>
+  <script src="js/bluetooth.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker enregistré avec succès !', reg.scope))
+          .catch(err => console.log('Erreur d\'enregistrement du Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>

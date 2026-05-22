@@ -1,0 +1,24 @@
+{
+  "name": "Bbeeps Centrale - Récepteur de Touches Carpe",
+  "short_name": "Bbeeps",
+  "description": "Transformez votre smartphone Android en récepteur connecté pour vos détecteurs de touches Bbeeps.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}
