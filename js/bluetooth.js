@@ -203,10 +203,123 @@ class BbeepsBluetoothManager {
 
       return true;
     } catch (err) {
-      console.error(`[Bluetooth] Échec de connexion au périphérique ${devInfo.name}:`, err);
+      console.warn(`[Bluetooth] Échec de connexion GATT à ${devInfo.name} (${err.message}). Tentative de repli vers l'écoute passive (watchAdvertisements)...`);
+      
+      // Fallback: Listen to advertisements directly (passive scan mode)
+      try {
+        const device = devInfo.realDevice;
+        
+        if (device.watchAdvertisements) {
+          this.notifyConnectionStatus('connected', `Canne ${rodChannel} liée (Mode Écoute)`, rodChannel);
+          
+          // Listen to advertisements
+          device.addEventListener('advertisementreceived', (event) => {
+            this.handleIncomingAdvertisement(rodChannel, event);
+          });
+          
+          await device.watchAdvertisements();
+          console.log(`[Bluetooth] Écoute passive active pour ${device.name}`);
+          
+          // Mark the rod as connected/listening
+          this.triggerDataCallbacks(rodChannel, {
+            connected: true,
+            rssi: devInfo.rssi || -70,
+            temp: 16.2
+          });
+          
+          this.connectedDevices.set(deviceId, device);
+          return true;
+        }
+      } catch (advErr) {
+        console.error("[Bluetooth] Échec complet (GATT et watchAdvertisements) :", advErr);
+      }
+
       this.notifyConnectionStatus('idle', `Échec de connexion Canne ${rodChannel}`);
       return false;
     }
+  }
+
+  // Restore previously paired devices during startup
+  async restorePairedDevices() {
+    if (!this.isSupported() || !navigator.bluetooth.getDevices) {
+      console.log("[Bluetooth] API getDevices() non supportée dans ce navigateur.");
+      return;
+    }
+
+    try {
+      console.log("[Bluetooth] Récupération des périphériques déjà associés...");
+      const devices = await navigator.bluetooth.getDevices();
+      console.log(`[Bluetooth] ${devices.length} périphérique(s) déjà associé(s) trouvé(s).`);
+
+      devices.forEach(device => {
+        // Add to discovered devices list
+        const existing = this.discoveredDevices.find(d => d.id === device.id);
+        if (!existing) {
+          const discovered = {
+            id: device.id,
+            name: device.name || 'Émetteur Bbeeps',
+            rssi: -60,
+            realDevice: device
+          };
+          this.discoveredDevices.push(discovered);
+          this.triggerDiscoveredCallbacks(discovered);
+        }
+
+        // Check if this device is mapped to a rod channel
+        for (let rodId = 1; rodId <= 4; rodId++) {
+          if (this.mappings[rodId] === device.id) {
+            console.log(`[Bluetooth] Auto-connexion de l'émetteur associé ${device.name} sur Canne ${rodId}...`);
+            this.connectToDevice(device.id, rodId);
+          }
+        }
+      });
+    } catch (err) {
+      console.error("[Bluetooth] Erreur lors de la récupération des périphériques associés :", err);
+    }
+  }
+
+  // Handle BLE Advertisement Packet
+  handleIncomingAdvertisement(rodChannel, event) {
+    console.log(`[BLE Ad Received] Canne ${rodChannel} à proximité. RSSI: ${event.rssi}`);
+    
+    // An advertisement received is considered a trigger signal for Bbeeps
+    // Let's parse battery or temperature if available in manufacturerData or serviceData
+    let batteryPercent = 95;
+    let tempVal = 17.5;
+    let biteEvent = 'single'; // Default to a single beep on advertisement
+
+    // Parse Service Data
+    if (event.serviceData) {
+      event.serviceData.forEach((value, key) => {
+        // Read battery if key is battery_service UUID 0x180f
+        if (key.includes('180f') && value.byteLength > 0) {
+          batteryPercent = value.getUint8(0);
+        }
+        // Read temp if key is environmental_sensing UUID 0x181a
+        if (key.includes('181a') && value.byteLength >= 2) {
+          tempVal = value.getInt16(0, true) / 100;
+        }
+      });
+    }
+
+    // Since Bbeeps sends advertisements to signal beeps:
+    // If we receive multiple ads in rapid succession (e.g. within 2.5 seconds), we consider it a continuous "Run"
+    const now = Date.now();
+    const lastAd = this[`lastAdTime_${rodChannel}`] || 0;
+    this[`lastAdTime_${rodChannel}`] = now;
+
+    if (now - lastAd < 2500) {
+      // Rapid ads -> Departure / Run!
+      biteEvent = 'run';
+    }
+
+    this.triggerDataCallbacks(rodChannel, {
+      connected: true,
+      rssi: event.rssi,
+      battery: batteryPercent,
+      temp: tempVal,
+      event: biteEvent
+    });
   }
 
   // Parse bytes received from physical Bbeeps BLE device

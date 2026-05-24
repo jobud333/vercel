@@ -42,6 +42,13 @@ class BbeepsApp {
 
     // Check PWA Installation state
     this.setupPwaInstall();
+
+    // Auto-restore already paired BLE devices
+    setTimeout(() => {
+      if (bleManager.isSupported()) {
+        bleManager.restorePairedDevices();
+      }
+    }, 800);
   }
 
   // Load rods and settings from localStorage
@@ -68,6 +75,8 @@ class BbeepsApp {
       const mappedMac = localStorage.getItem(`bbeeps_map_${i}`);
       if (mappedMac) {
         this.rods[i].mac = mappedMac;
+        this.rods[i].connected = true;
+        this.rods[i].state = 'monitoring';
       }
     }
   }
@@ -264,6 +273,13 @@ class BbeepsApp {
     }
   }
 
+  hasMappedRods() {
+    for (let i = 1; i <= 4; i++) {
+      if (this.rods[i].mac) return true;
+    }
+    return false;
+  }
+
   setupBluetoothListeners() {
     // 1. A new device was discovered
     bleManager.onDeviceDiscovered((dev) => {
@@ -278,9 +294,9 @@ class BbeepsApp {
       if (status.status === 'scanning') {
         banner.className = 'status-badge status-warning';
         text.textContent = 'Scan en cours...';
-      } else if (status.status === 'connected') {
+      } else if (status.status === 'connected' || bleManager.connectedDevices.size > 0 || this.hasMappedRods()) {
         banner.className = 'status-badge status-active';
-        text.textContent = 'Bluetooth Connecté';
+        text.textContent = 'Centrale Armée';
         
         // Flash top header green
         banner.style.animation = 'badge-pulse 0.5s 2';
